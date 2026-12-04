@@ -29,6 +29,7 @@
       --shadow-card: 0 24px 50px rgba(0, 0, 0, 0.45);
       --hero-overlay: linear-gradient(135deg, rgba(8, 17, 13, 0.88) 0%, rgba(14, 30, 23, 0.72) 55%, rgba(7, 13, 10, 0.85) 100%);
       --clock-bg: rgba(9, 19, 14, 0.72);
+      --loader-overlay: rgba(8, 16, 12, 0.55);
       --glitter-opacity: 0;
       --vines-opacity: 0;
     }
@@ -50,6 +51,7 @@
       --shadow-card: 0 24px 50px rgba(5, 14, 9, 0.5);
       --hero-overlay: linear-gradient(135deg, rgba(13, 27, 19, 0.88) 0%, rgba(25, 48, 35, 0.70) 55%, rgba(10, 21, 15, 0.86) 100%);
       --clock-bg: rgba(12, 25, 18, 0.75);
+      --loader-overlay: rgba(12, 24, 17, 0.58);
       --glitter-opacity: 0;
       --vines-opacity: 1;
     }
@@ -71,6 +73,7 @@
       --shadow-card: 0 20px 45px rgba(214, 104, 146, 0.18);
       --hero-overlay: linear-gradient(135deg, rgba(255, 240, 246, 0.90) 0%, rgba(255, 224, 236, 0.78) 55%, rgba(252, 224, 236, 0.88) 100%);
       --clock-bg: rgba(255, 244, 249, 0.85);
+      --loader-overlay: rgba(255, 238, 245, 0.65);
       --glitter-opacity: 1;
       --vines-opacity: 0;
     }
@@ -92,6 +95,7 @@
       --shadow-card: 0 20px 45px rgba(45, 38, 25, 0.08);
       --hero-overlay: linear-gradient(135deg, rgba(250, 248, 244, 0.92) 0%, rgba(244, 240, 232, 0.78) 55%, rgba(238, 232, 221, 0.90) 100%);
       --clock-bg: rgba(255, 255, 255, 0.85);
+      --loader-overlay: rgba(247, 245, 240, 0.68);
       --glitter-opacity: 0;
       --vines-opacity: 0;
     }
@@ -113,6 +117,7 @@
       --shadow-card: 0 24px 50px rgba(0, 0, 0, 0.55);
       --hero-overlay: linear-gradient(135deg, rgba(10, 11, 14, 0.88) 0%, rgba(20, 23, 30, 0.72) 55%, rgba(9, 10, 13, 0.88) 100%);
       --clock-bg: rgba(14, 16, 21, 0.78);
+      --loader-overlay: rgba(10, 11, 14, 0.62);
       --glitter-opacity: 0;
       --vines-opacity: 0;
     }
@@ -141,6 +146,62 @@
       position: relative;
       overflow-x: hidden;
       transition: background 0.35s ease, color 0.3s ease;
+    }
+
+    /* =========================================
+       BOLINHA DE CARREGAMENTO NA TROCA DE PÁGINA
+       ========================================= */
+    .page-transition-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: var(--loader-overlay);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .page-transition-loader.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .spinner-ball {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 3.5px solid var(--card-border);
+      border-top-color: var(--accent);
+      border-right-color: var(--accent-light);
+      animation: spinBall 0.72s cubic-bezier(0.5, 0.15, 0.5, 0.85) infinite;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .loader-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-light);
+      animation: pulseText 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes spinBall {
+      0% { transform: rotate(0deg) scale(0.96); }
+      50% { transform: rotate(180deg) scale(1.04); }
+      100% { transform: rotate(360deg) scale(0.96); }
+    }
+
+    @keyframes pulseText {
+      0% { opacity: 0.55; }
+      100% { opacity: 1; }
     }
 
     /* =========================================
@@ -278,19 +339,25 @@
       font-weight: 600;
     }
 
-    /* Seções / Páginas */
+    /* Seções / Páginas com Animação de Entrada */
     .page-section {
       display: none;
-      animation: fadeIn 0.3s ease;
     }
 
     .page-section.active {
       display: block;
+      animation: pageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes pageEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     /* =========================================
@@ -917,6 +984,12 @@
 </head>
 <body>
 
+  <!-- Bolinha de Carregamento entre Páginas -->
+  <div class="page-transition-loader" id="pageTransitionLoader" aria-hidden="true">
+    <div class="spinner-ball"></div>
+    <span class="loader-label" id="loaderLabel">Carregando...</span>
+  </div>
+
   <!-- Glitter (tema Rosa) -->
   <div class="glitter-layer"></div>
 
@@ -1255,13 +1328,14 @@
 
   <script>
     const FIREBASE_DB_URL = 'https://intellisense-portal-default-rtdb.firebaseio.com';
-    const THEME_KEY = 'portal_tema_v7';
+    const THEME_KEY = 'portal_tema_v8';
     const DEV_PASS = '123';
 
     let cadastrosAtivos = [];
     let historicoRegistros = [];
     let editIndex = null;
     let devAutenticado = false;
+    let paginaAtual = 'home';
 
     /* =========================================
        SINCRONIZAÇÃO COM FIREBASE REALTIME DB
@@ -1322,25 +1396,54 @@
     setInterval(atualizarRelogio, 1000);
 
     /* =========================================
-       NAVEGAÇÃO ENTRE TELAS
+       NAVEGAÇÃO COM BOLINHA DE CARREGAMENTO
        ========================================= */
     const navButtons = document.querySelectorAll('.nav-btn');
     const pageSections = document.querySelectorAll('.page-section');
+    const pageTransitionLoader = document.getElementById('pageTransitionLoader');
+    const loaderLabel = document.getElementById('loaderLabel');
+
+    const nomesPaginas = {
+      home: 'Início',
+      form: 'Formulário',
+      contacts: 'Contatos',
+      dev: 'Desenvolvedor'
+    };
+
+    function esperar(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
 
     async function irParaPagina(pageName) {
+      if (pageName === paginaAtual) return;
+
+      loaderLabel.textContent = `Abrindo ${nomesPaginas[pageName] || 'página'}...`;
+      pageTransitionLoader.classList.add('active');
+
+      const tempoMinimo = esperar(320);
+
+      if (pageName === 'form' || pageName === 'dev') {
+        await Promise.all([carregarDadosNuvem(), tempoMinimo]);
+      } else {
+        await tempoMinimo;
+      }
+
       pageSections.forEach(sec => sec.classList.remove('active'));
       navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.page === pageName));
 
       const target = document.getElementById(`page-${pageName}`);
       if (target) target.classList.add('active');
 
-      if (pageName === 'form' || pageName === 'dev') {
-        await carregarDadosNuvem();
-      }
+      paginaAtual = pageName;
+
       if (pageName === 'dev') {
         atualizarVisaoDev();
       }
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      await esperar(80);
+      pageTransitionLoader.classList.remove('active');
     }
 
     navButtons.forEach(btn => {
