@@ -10,7 +10,7 @@
 
   <style>
     /* =========================================
-       5 TEMAS VISUAIS
+       6 TEMAS VISUAIS
        ========================================= */
     :root, [data-theme="dark-green"] {
       --bg-base: #0b1410;
@@ -29,9 +29,9 @@
       --shadow-card: 0 24px 50px rgba(0, 0, 0, 0.45);
       --hero-overlay: linear-gradient(135deg, rgba(8, 17, 13, 0.88) 0%, rgba(14, 30, 23, 0.72) 55%, rgba(7, 13, 10, 0.85) 100%);
       --clock-bg: rgba(9, 19, 14, 0.72);
-      --loader-overlay: rgba(8, 16, 12, 0.55);
       --glitter-opacity: 0;
       --vines-opacity: 0;
+      --gothic-opacity: 0;
     }
 
     [data-theme="vines-green"] {
@@ -51,9 +51,9 @@
       --shadow-card: 0 24px 50px rgba(5, 14, 9, 0.5);
       --hero-overlay: linear-gradient(135deg, rgba(13, 27, 19, 0.88) 0%, rgba(25, 48, 35, 0.70) 55%, rgba(10, 21, 15, 0.86) 100%);
       --clock-bg: rgba(12, 25, 18, 0.75);
-      --loader-overlay: rgba(12, 24, 17, 0.58);
       --glitter-opacity: 0;
       --vines-opacity: 1;
+      --gothic-opacity: 0;
     }
 
     [data-theme="pink"] {
@@ -73,9 +73,31 @@
       --shadow-card: 0 20px 45px rgba(214, 104, 146, 0.18);
       --hero-overlay: linear-gradient(135deg, rgba(255, 240, 246, 0.90) 0%, rgba(255, 224, 236, 0.78) 55%, rgba(252, 224, 236, 0.88) 100%);
       --clock-bg: rgba(255, 244, 249, 0.85);
-      --loader-overlay: rgba(255, 238, 245, 0.65);
       --glitter-opacity: 1;
       --vines-opacity: 0;
+      --gothic-opacity: 0;
+    }
+
+    [data-theme="purple"] {
+      --bg-base: #160c24;
+      --bg-gradient: radial-gradient(circle at 22% 14%, #341954 0%, #1b0e2d 56%, #0d0617 100%);
+      --card-bg: rgba(38, 19, 64, 0.74);
+      --card-border: rgba(196, 143, 255, 0.34);
+      --input-bg: rgba(14, 6, 26, 0.48);
+      --accent: #b87cff;
+      --accent-light: #ebd6ff;
+      --accent-text: #140824;
+      --text-main: #f6efff;
+      --text-muted: #b89fd6;
+      --danger: #f27b9b;
+      --success: #7fd1ae;
+      --select-bg: #1e0f33;
+      --shadow-card: 0 24px 52px rgba(9, 3, 18, 0.62);
+      --hero-overlay: linear-gradient(135deg, rgba(16, 7, 30, 0.90) 0%, rgba(44, 20, 72, 0.74) 55%, rgba(11, 5, 20, 0.88) 100%);
+      --clock-bg: rgba(22, 10, 38, 0.82);
+      --glitter-opacity: 0.75;
+      --vines-opacity: 0;
+      --gothic-opacity: 1;
     }
 
     [data-theme="light"] {
@@ -95,9 +117,9 @@
       --shadow-card: 0 20px 45px rgba(45, 38, 25, 0.08);
       --hero-overlay: linear-gradient(135deg, rgba(250, 248, 244, 0.92) 0%, rgba(244, 240, 232, 0.78) 55%, rgba(238, 232, 221, 0.90) 100%);
       --clock-bg: rgba(255, 255, 255, 0.85);
-      --loader-overlay: rgba(247, 245, 240, 0.68);
       --glitter-opacity: 0;
       --vines-opacity: 0;
+      --gothic-opacity: 0;
     }
 
     [data-theme="dark"] {
@@ -117,9 +139,9 @@
       --shadow-card: 0 24px 50px rgba(0, 0, 0, 0.55);
       --hero-overlay: linear-gradient(135deg, rgba(10, 11, 14, 0.88) 0%, rgba(20, 23, 30, 0.72) 55%, rgba(9, 10, 13, 0.88) 100%);
       --clock-bg: rgba(14, 16, 21, 0.78);
-      --loader-overlay: rgba(10, 11, 14, 0.62);
       --glitter-opacity: 0;
       --vines-opacity: 0;
+      --gothic-opacity: 0;
     }
 
     :root {
@@ -149,63 +171,7 @@
     }
 
     /* =========================================
-       BOLINHA DE CARREGAMENTO NA TROCA DE PÁGINA
-       ========================================= */
-    .page-transition-loader {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: var(--loader-overlay);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0.85rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.24s ease;
-    }
-
-    .page-transition-loader.active {
-      opacity: 1;
-      pointer-events: all;
-    }
-
-    .spinner-ball {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: 3.5px solid var(--card-border);
-      border-top-color: var(--accent);
-      border-right-color: var(--accent-light);
-      animation: spinBall 0.72s cubic-bezier(0.5, 0.15, 0.5, 0.85) infinite;
-      box-shadow: 0 0 24px rgba(0, 0, 0, 0.2);
-    }
-
-    .loader-label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent-light);
-      animation: pulseText 1s ease-in-out infinite alternate;
-    }
-
-    @keyframes spinBall {
-      0% { transform: rotate(0deg) scale(0.96); }
-      50% { transform: rotate(180deg) scale(1.04); }
-      100% { transform: rotate(360deg) scale(0.96); }
-    }
-
-    @keyframes pulseText {
-      0% { opacity: 0.55; }
-      100% { opacity: 1; }
-    }
-
-    /* =========================================
-       DECORAÇÕES: VINHAS E GLITTER
+       DECORAÇÕES: VINHAS, GLITTER E ADEREÇOS GÓTICOS
        ========================================= */
     .corner-vine {
       position: fixed;
@@ -228,6 +194,28 @@
       transform: rotate(180deg);
     }
 
+    .gothic-ornament {
+      position: fixed;
+      width: 220px;
+      height: 220px;
+      pointer-events: none;
+      opacity: var(--gothic-opacity);
+      transition: opacity 0.45s ease;
+      z-index: 0;
+      filter: drop-shadow(0 0 12px rgba(184, 124, 255, 0.35));
+    }
+
+    .gothic-top-left {
+      top: -8px;
+      left: -8px;
+    }
+
+    .gothic-bottom-right {
+      bottom: -8px;
+      right: -8px;
+      transform: rotate(180deg);
+    }
+
     .glitter-layer {
       position: fixed;
       inset: 0;
@@ -237,13 +225,13 @@
       z-index: 0;
       background-image:
         radial-gradient(2px 2px at 12% 18%, #ffffff 90%, transparent),
-        radial-gradient(2.5px 2.5px at 28% 42%, #ff9ec4 90%, transparent),
+        radial-gradient(2.5px 2.5px at 28% 42%, #e2b8ff 90%, transparent),
         radial-gradient(2px 2px at 45% 14%, #ffffff 90%, transparent),
-        radial-gradient(3px 3px at 68% 26%, #ffd1e3 90%, transparent),
+        radial-gradient(3px 3px at 68% 26%, #f3dcff 90%, transparent),
         radial-gradient(2px 2px at 84% 19%, #ffffff 90%, transparent),
-        radial-gradient(2.5px 2.5px at 18% 76%, #ff85b3 90%, transparent),
+        radial-gradient(2.5px 2.5px at 18% 76%, #d494ff 90%, transparent),
         radial-gradient(2px 2px at 54% 82%, #ffffff 90%, transparent),
-        radial-gradient(3px 3px at 78% 72%, #ffb3d1 90%, transparent),
+        radial-gradient(3px 3px at 78% 72%, #e7c2ff 90%, transparent),
         radial-gradient(2px 2px at 91% 55%, #ffffff 90%, transparent);
       background-size: 380px 380px;
       animation: shimmer 4s ease-in-out infinite alternate;
@@ -339,25 +327,19 @@
       font-weight: 600;
     }
 
-    /* Seções / Páginas com Animação de Entrada */
+    /* Seções / Páginas */
     .page-section {
       display: none;
+      animation: fadeIn 0.3s ease;
     }
 
     .page-section.active {
       display: block;
-      animation: pageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    @keyframes pageEnter {
-      0% {
-        opacity: 0;
-        transform: translateY(14px) scale(0.99);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* =========================================
@@ -977,20 +959,14 @@
     @media (max-width: 620px) {
       .form-grid { grid-template-columns: 1fr; }
       .form-card, .home-hero { padding: 2.2rem 1.25rem 4rem; }
-      .corner-vine { width: 150px; height: 150px; }
+      .corner-vine, .gothic-ornament { width: 150px; height: 150px; }
       .hero-clock { right: 0.85rem; bottom: 0.85rem; font-size: 0.76rem; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Bolinha de Carregamento entre Páginas -->
-  <div class="page-transition-loader" id="pageTransitionLoader" aria-hidden="true">
-    <div class="spinner-ball"></div>
-    <span class="loader-label" id="loaderLabel">Carregando...</span>
-  </div>
-
-  <!-- Glitter (tema Rosa) -->
+  <!-- Glitter (temas Rosa e Roxo) -->
   <div class="glitter-layer"></div>
 
   <!-- Vinhas nos cantos (tema Verde com vinhas) -->
@@ -1016,6 +992,31 @@
     <path d="M142 106 C 134 88, 145 75, 158 82 C 160 94, 150 102, 142 106 Z" fill="#b7e4c7" opacity="0.65"/>
   </svg>
 
+  <!-- Adereços Góticos nos cantos (tema Roxo) -->
+  <svg class="gothic-ornament gothic-top-left" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 175 C 0 82, 82 0, 175 0" stroke="#c48fff" stroke-width="2" opacity="0.8"/>
+    <path d="M0 135 C 0 60, 60 0, 135 0" stroke="#e4c4ff" stroke-width="1.3" opacity="0.55"/>
+    <path d="M22 22 L 42 58 L 22 48 L 2 58 Z" fill="#8b46d9" stroke="#d8b4fe" stroke-width="1.2" opacity="0.85"/>
+    <path d="M78 12 L 96 34 L 78 26 L 60 34 Z" fill="#8b46d9" stroke="#d8b4fe" stroke-width="1.1" opacity="0.75"/>
+    <path d="M12 78 L 34 96 L 26 78 L 34 60 Z" fill="#8b46d9" stroke="#d8b4fe" stroke-width="1.1" opacity="0.75"/>
+    <path d="M124 8 L 136 22 L 124 17 L 112 22 Z" fill="#b87cff" opacity="0.8"/>
+    <path d="M8 124 L 22 136 L 17 124 L 22 112 Z" fill="#b87cff" opacity="0.8"/>
+    <circle cx="52" cy="52" r="4" fill="#ebd6ff" opacity="0.9"/>
+    <path d="M52 44 L 54 50 L 60 52 L 54 54 L 52 60 L 50 54 L 44 52 L 50 50 Z" fill="#ffffff" opacity="0.85"/>
+  </svg>
+
+  <svg class="gothic-ornament gothic-bottom-right" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 175 C 0 82, 82 0, 175 0" stroke="#c48fff" stroke-width="2" opacity="0.8"/>
+    <path d="M0 135 C 0 60, 60 0, 135 0" stroke="#e4c4ff" stroke-width="1.3" opacity="0.55"/>
+    <path d="M22 22 L 42 58 L 22 48 L 2 58 Z" fill="#8b46d9" stroke="#d8b4fe" stroke-width="1.2" opacity="0.85"/>
+    <path d="M78 12 L 96 34 L 78 26 L 60 34 Z" fill="#8b46d9" stroke="#d8b4fe" stroke-width="1.1" opacity="0.75"/>
+    <path d="M12 78 L 34 96 L 26 78 L 34 60 Z" fill="#8b46d9" stroke="#d8b4fe" stroke-width="1.1" opacity="0.75"/>
+    <path d="M124 8 L 136 22 L 124 17 L 112 22 Z" fill="#b87cff" opacity="0.8"/>
+    <path d="M8 124 L 22 136 L 17 124 L 22 112 Z" fill="#b87cff" opacity="0.8"/>
+    <circle cx="52" cy="52" r="4" fill="#ebd6ff" opacity="0.9"/>
+    <path d="M52 44 L 54 50 L 60 52 L 54 54 L 52 60 L 50 54 L 44 52 L 50 50 Z" fill="#ffffff" opacity="0.85"/>
+  </svg>
+
   <div class="container">
     <!-- Barra Superior: Temas + Navegação -->
     <div class="top-bar">
@@ -1028,6 +1029,9 @@
         </button>
         <button type="button" class="theme-btn" data-set-theme="pink">
           <span class="dot" style="background: #ff9ec4;"></span> Rosa
+        </button>
+        <button type="button" class="theme-btn" data-set-theme="purple">
+          <span class="dot" style="background: #9d4edd; border: 1px solid #e4c4ff;"></span> Roxo
         </button>
         <button type="button" class="theme-btn" data-set-theme="light">
           <span class="dot" style="background: #f5f2eb; border: 1px solid #9c7a44;"></span> Claro
@@ -1328,14 +1332,13 @@
 
   <script>
     const FIREBASE_DB_URL = 'https://intellisense-portal-default-rtdb.firebaseio.com';
-    const THEME_KEY = 'portal_tema_v8';
+    const THEME_KEY = 'portal_tema_v9';
     const DEV_PASS = '123';
 
     let cadastrosAtivos = [];
     let historicoRegistros = [];
     let editIndex = null;
     let devAutenticado = false;
-    let paginaAtual = 'home';
 
     /* =========================================
        SINCRONIZAÇÃO COM FIREBASE REALTIME DB
@@ -1396,54 +1399,25 @@
     setInterval(atualizarRelogio, 1000);
 
     /* =========================================
-       NAVEGAÇÃO COM BOLINHA DE CARREGAMENTO
+       NAVEGAÇÃO ENTRE TELAS
        ========================================= */
     const navButtons = document.querySelectorAll('.nav-btn');
     const pageSections = document.querySelectorAll('.page-section');
-    const pageTransitionLoader = document.getElementById('pageTransitionLoader');
-    const loaderLabel = document.getElementById('loaderLabel');
-
-    const nomesPaginas = {
-      home: 'Início',
-      form: 'Formulário',
-      contacts: 'Contatos',
-      dev: 'Desenvolvedor'
-    };
-
-    function esperar(ms) {
-      return new Promise(resolve => setTimeout(resolve, ms));
-    }
 
     async function irParaPagina(pageName) {
-      if (pageName === paginaAtual) return;
-
-      loaderLabel.textContent = `Abrindo ${nomesPaginas[pageName] || 'página'}...`;
-      pageTransitionLoader.classList.add('active');
-
-      const tempoMinimo = esperar(320);
-
-      if (pageName === 'form' || pageName === 'dev') {
-        await Promise.all([carregarDadosNuvem(), tempoMinimo]);
-      } else {
-        await tempoMinimo;
-      }
-
       pageSections.forEach(sec => sec.classList.remove('active'));
       navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.page === pageName));
 
       const target = document.getElementById(`page-${pageName}`);
       if (target) target.classList.add('active');
 
-      paginaAtual = pageName;
-
+      if (pageName === 'form' || pageName === 'dev') {
+        await carregarDadosNuvem();
+      }
       if (pageName === 'dev') {
         atualizarVisaoDev();
       }
-
       window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      await esperar(80);
-      pageTransitionLoader.classList.remove('active');
     }
 
     navButtons.forEach(btn => {
