@@ -346,7 +346,6 @@
       align-items: center;
     }
 
-    /* Horário no canto inferior direito da tela inicial */
     .hero-clock {
       position: absolute;
       right: 1.25rem;
@@ -376,7 +375,6 @@
       display: inline-block;
     }
 
-    /* Logo da IntelliSense */
     .brand-logo {
       display: inline-flex;
       align-items: center;
@@ -708,6 +706,12 @@
       filter: brightness(1.08);
     }
 
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .btn-clear {
       background: transparent;
       color: var(--text-muted);
@@ -981,7 +985,6 @@
         <div class="hero-shade"></div>
 
         <div class="hero-content">
-          <!-- Logo da IntelliSense Tech -->
           <div class="brand-logo" aria-label="Logo IntelliSense Tech">
             <svg class="brand-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="2" style="color: var(--accent);" opacity="0.85"/>
@@ -1006,7 +1009,6 @@
           </div>
         </div>
 
-        <!-- Horário no canto inferior direito -->
         <div class="hero-clock" aria-label="Horário atual">
           <span class="clock-dot"></span>
           <span id="heroClockText">--:--:--</span>
@@ -1079,7 +1081,6 @@
               <span class="error-msg">Escolha uma categoria para continuar.</span>
             </div>
 
-            <!-- Condicional: Estudante -->
             <div class="field conditional-box" id="cond-estudante">
               <label for="curso">
                 Instituição / Curso ou Série
@@ -1089,7 +1090,6 @@
               <span class="error-msg">Informe o curso ou série.</span>
             </div>
 
-            <!-- Condicional: Tecnologia -->
             <div class="field conditional-box" id="cond-tech">
               <label for="stack">
                 Área ou Linguagem de Interesse
@@ -1098,7 +1098,6 @@
               <input type="text" id="stack" placeholder="Informe a área ou linguagem" />
             </div>
 
-            <!-- Condicional: Professor -->
             <div class="field conditional-box" id="cond-professor">
               <label for="disciplina">
                 Disciplina / Área de Ensino
@@ -1108,7 +1107,6 @@
               <span class="error-msg">Informe a disciplina.</span>
             </div>
 
-            <!-- Condicional: Outro -->
             <div class="field conditional-box" id="cond-outro">
               <label for="outroPerfil">
                 Especifique a Categoria
@@ -1247,7 +1245,7 @@
             <button type="button" class="btn-clear" id="devLogoutBtn" style="padding: 0.5rem 1rem;">Sair</button>
           </div>
           <p style="color: var(--text-muted); font-size: 0.86rem; margin-bottom: 1.2rem;">
-            Todos os cadastros enviados ficam registrados aqui, mesmo que sejam removidos da lista do formulário.
+            Todos os cadastros enviados ficam salvos na nuvem, mesmo que sejam removidos da lista do formulário.
           </p>
           <div class="records-list" id="historyList"></div>
         </div>
@@ -1256,18 +1254,58 @@
   </div>
 
   <script>
-    const ACTIVE_KEY = 'portal_cadastros_ativos_v6';
-    const HISTORY_KEY = 'portal_cadastros_historico_v6';
-    const THEME_KEY = 'portal_tema_v6';
+    const FIREBASE_DB_URL = 'https://intellisense-portal-default-rtdb.firebaseio.com';
+    const THEME_KEY = 'portal_tema_v7';
     const DEV_PASS = '123';
 
-    let cadastrosAtivos = JSON.parse(localStorage.getItem(ACTIVE_KEY)) || [];
-    let historicoRegistros = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+    let cadastrosAtivos = [];
+    let historicoRegistros = [];
     let editIndex = null;
     let devAutenticado = false;
 
     /* =========================================
-       RELÓGIO NO CANTO INFERIOR DIREITO DA TELA INICIAL
+       SINCRONIZAÇÃO COM FIREBASE REALTIME DB
+       ========================================= */
+    async function carregarDadosNuvem() {
+      try {
+        const [resAtivos, resHist] = await Promise.all([
+          fetch(`${FIREBASE_DB_URL}/cadastros_ativos.json`),
+          fetch(`${FIREBASE_DB_URL}/historico.json`)
+        ]);
+        const dadosAtivos = await resAtivos.json();
+        const dadosHist = await resHist.json();
+
+        cadastrosAtivos = Array.isArray(dadosAtivos) ? dadosAtivos.filter(Boolean) : [];
+        historicoRegistros = Array.isArray(dadosHist) ? dadosHist.filter(Boolean) : [];
+
+        renderizarCadastros();
+        if (devAutenticado) renderizarHistorico();
+      } catch (err) {
+        console.error('Erro ao carregar dados do Firebase:', err);
+      }
+    }
+
+    async function salvarDadosNuvem() {
+      try {
+        await Promise.all([
+          fetch(`${FIREBASE_DB_URL}/cadastros_ativos.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(cadastrosAtivos)
+          }),
+          fetch(`${FIREBASE_DB_URL}/historico.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(historicoRegistros)
+          })
+        ]);
+      } catch (err) {
+        console.error('Erro ao salvar dados no Firebase:', err);
+      }
+    }
+
+    /* =========================================
+       RELÓGIO NO CANTO INFERIOR DIREITO
        ========================================= */
     const heroClockText = document.getElementById('heroClockText');
 
@@ -1289,13 +1327,16 @@
     const navButtons = document.querySelectorAll('.nav-btn');
     const pageSections = document.querySelectorAll('.page-section');
 
-    function irParaPagina(pageName) {
+    async function irParaPagina(pageName) {
       pageSections.forEach(sec => sec.classList.remove('active'));
       navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.page === pageName));
 
       const target = document.getElementById(`page-${pageName}`);
       if (target) target.classList.add('active');
 
+      if (pageName === 'form' || pageName === 'dev') {
+        await carregarDadosNuvem();
+      }
       if (pageName === 'dev') {
         atualizarVisaoDev();
       }
@@ -1475,7 +1516,7 @@
       form.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function removerCadastro(index) {
+    async function removerCadastro(index) {
       if (confirm('Deseja remover este cadastro?')) {
         if (editIndex === index) sairModoEdicao();
         const removido = cadastrosAtivos[index];
@@ -1487,8 +1528,7 @@
         });
 
         cadastrosAtivos.splice(index, 1);
-        localStorage.setItem(ACTIVE_KEY, JSON.stringify(cadastrosAtivos));
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(historicoRegistros));
+        await salvarDadosNuvem();
 
         renderizarCadastros();
         if (devAutenticado) renderizarHistorico();
@@ -1591,9 +1631,15 @@
       return div.innerHTML;
     }
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!validarCampos()) return;
+
+      submitBtn.disabled = true;
+      const textoOriginalBtn = submitBtn.textContent;
+      submitBtn.textContent = 'Salvando...';
+
+      await carregarDadosNuvem();
 
       const perfil = perfilSelect.value;
 
@@ -1613,7 +1659,7 @@
 
       const agora = new Date().toLocaleString('pt-BR');
 
-      if (editIndex !== null) {
+      if (editIndex !== null && cadastrosAtivos[editIndex]) {
         cadastrosAtivos[editIndex] = dados;
         historicoRegistros.unshift({ ...dados, acao: 'Editado', registradoEm: agora });
         successBanner.innerHTML = '✦ <strong>Cadastro atualizado com sucesso!</strong>';
@@ -1623,8 +1669,10 @@
         successBanner.innerHTML = '✦ <strong>Cadastro concluído com sucesso!</strong>';
       }
 
-      localStorage.setItem(ACTIVE_KEY, JSON.stringify(cadastrosAtivos));
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(historicoRegistros));
+      await salvarDadosNuvem();
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = textoOriginalBtn;
 
       sairModoEdicao();
       renderizarCadastros();
@@ -1657,11 +1705,12 @@
       }
     }
 
-    devLoginBtn.addEventListener('click', () => {
+    devLoginBtn.addEventListener('click', async () => {
       if (devPassword.value === DEV_PASS) {
         fieldDevPass.classList.remove('error');
         devPassword.value = '';
         devAutenticado = true;
+        await carregarDadosNuvem();
         atualizarVisaoDev();
       } else {
         fieldDevPass.classList.add('error');
@@ -1677,7 +1726,7 @@
       atualizarVisaoDev();
     });
 
-    renderizarCadastros();
+    carregarDadosNuvem();
   </script>
 </body>
 </html>
